@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<nav class="top-nav">
+    <div class="title">Admin Panel</div>
+
+    <div class="top-right">
+        <a href="/home" class="pdf-btn">User Dashboard</a>
+        <a href="/logout" class="pdf-btn">Logout</a>
+    </div>
+</nav>
+
+<div class="dashboard">
+
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-user-shield"></i> Admin</h2>
+
+        <a href="#" onclick="scrollToSection('logs')"><i class="fa-solid fa-list"></i> View Logs</a>
+        <a href="#" onclick="scrollToSection('users')"><i class="fa-solid fa-users"></i> Manage Users</a>
+        <a href="#" onclick="scrollToSection('settings')"><i class="fa-solid fa-gear"></i> Settings</a>
+        <a href="/logout" class="logout-btn"><i class="fa-solid fa-door-open"></i> Logout</a>
+    </div>
+
+    <div class="main">
+
+        <h1>Welcome, {{ username }}</h1>
+
+        <!-- LOGS -->
+        <div id="logs" class="admin-panel">
+            <h2><i class="fa-solid fa-list"></i> Logs</h2>
+            <ul>
+                {% for log in logs %}
+                <li>{{ log }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- USERS -->
+        <div id="users" class="admin-panel">
+            <h2><i class="fa-solid fa-users"></i> Users</h2>
+
+            <ul>
+                {% for user in users %}
+                <li>{{ user }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="settings" class="admin-panel">
+            <h2><i class="fa-solid fa-gear"></i> Settings</h2>
+
+            <p>⚙ Future Settings Panel</p>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/static/particles.js"></script>
+
+<script>
+function scrollToSection(id) {
+    document.getElementById(id).scrollIntoView({behavior: "smooth"});
+}
+</script>
+
+</body>
+</html>

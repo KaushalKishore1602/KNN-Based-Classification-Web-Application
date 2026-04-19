@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KNN Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+    /* 🌈 Your FULL CSS goes here (already correct) */
+    body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        color: #ffffff;
+        background: linear-gradient(135deg, #1e293b, #0f172a, #1e293b);
+        background-size: 200% 200%;
+        animation: gradientMove 12s ease infinite;
+    }
+
+    @keyframes gradientMove {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .bg-blob {
+        position: fixed;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        filter: blur(150px);
+        opacity: 0.45;
+        z-index: -5;
+    }
+    .bg-blob.blue { background: #3b82f6; top: -150px; left: -160px; }
+    .bg-blob.green { background: #10b981; bottom: -150px; right: -160px; }
+
+    .glass-effect {
+        background: rgba(255, 255, 255, 0.10);
+        backdrop-filter: blur(18px);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.20);
+    }
+
+    .sidebar {
+        width: 230px;
+        height: 100vh;
+        padding: 25px;
+        position: fixed;
+        top: 0; left: 0;
+    }
+    .sidebar h2 { margin-bottom: 25px; }
+    .sidebar a {
+        display: block;
+        padding: 12px;
+        font-size: 17px;
+        border-radius: 8px;
+        margin: 8px 0;
+        color: white;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+    .sidebar a:hover { background: rgba(255, 255, 255, 0.18); }
+    .logout-btn { background: rgba(255, 0, 0, 0.3); }
+
+    .main {
+        margin-left: 260px;
+        padding: 30px;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+
+    .card {
+        padding: 20px;
+        text-align: center;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(12px);
+        transition: 0.3s;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card p { font-size: 24px; font-weight: 700; color: #38bdf8; }
+
+    .prediction-section {
+        margin-top: 30px;
+        padding: 30px;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.1);
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+
+    .input-card input {
+        padding: 10px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.2);
+        border: none;
+        color: #fff;
+    }
+
+    .predict-btn {
+        background: #22c55e;
+        padding: 12px 20px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    .predict-btn:hover { background: #16a34a; }
+
+    .prediction-box {
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(0, 255, 170, 0.18);
+        border-left: 5px solid #22c55e;
+        border-radius: 10px;
+        font-size: 22px;
+        font-weight: 700;
+        color: #22c55e;
+        letter-spacing: 1px;
+    }
+
+    .chart-wrapper {
+        margin: 30px 0;
+        padding: 20px;
+        background: rgba(255,255,255,0.12);
+        border-radius: 14px;
+    }
+
+    .table-container {
+        padding: 25px;
+        margin-top: 40px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.12);
+    }
+    #dataTable th, #dataTable td {
+        padding: 12px;
+        text-align: left;
+    }
+
+    </style>
+</head>
+
+<body>
+
+<!-- BACKGROUND BLOBS -->
+<div class="bg-blob blue"></div>
+<div class="bg-blob green"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar glass-effect">
+    <h2>📊 Menu</h2>
+    <a href="/home">🏠 Dashboard</a>
+    <a href="#charts">📈 Charts</a>
+    <a href="#table">📄 Dataset Table</a>
+    <a href="/admin">👤 Admin Panel</a>
+    <a class="logout-btn" href="/logout">🚪 Logout</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+    <h1>✨ KNN Model Dashboard</h1>
+
+    <!-- CARDS -->
+    <div class="cards">
+        <div class="card"><h3>Accuracy</h3><p>{{ accuracy }}%</p></div>
+        <div class="card"><h3>F1 Score</h3><p>{{ f1 }}</p></div>
+        <div class="card"><h3>Precision</h3><p>{{ precision }}</p></div>
+        <div class="card"><h3>Recall</h3><p>{{ recall }}</p></div>
+    </div>
+
+    <!-- PREDICTION SECTION -->
+    <div class="prediction-section glass-effect">
+        <h2>✏️ Make Prediction</h2>
+
+        <form action="/predict" method="POST">
+
+            <div class="grid">
+                {% for col in cols %}
+                <div class="input-card">
+                    <label>{{ col }}</label>
+                    <input type="number" step="any" name="{{ col }}" required>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button class="predict-btn">Predict</button>
+
+            {% if prediction %}
+            <div class="prediction-box">
+                🔮 Prediction Result: <span>{{ prediction }}</span>
+            </div>
+            {% endif %}
+
+        </form>
+    </div>
+
+    <!-- DATA TABLE -->
+    <div id="table" class="table-container glass-effect">
+        <h2>📄 Dataset Table</h2>
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    {% for col in cols %}
+                    <th>{{ col }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in sample_rows %}
+                <tr>
+                    {% for val in row %}
+                    <td>{{ val }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- CHART -->
+    <div id="charts" class="chart-wrapper glass-effect">
+        <h2>📈 Model Performance Chart</h2>
+        <canvas id="myChart" height="100"></canvas>
+    </div>
+
+</div>
+
+<!-- Chart.js Script -->
+<script>
+const labels = ["Accuracy", "F1 Score", "Precision", "Recall"];
+const values = [{{ accuracy }}, {{ f1 }}, {{ precision }}, {{ recall }}];
+
+new Chart(document.getElementById("myChart"), {
+    type: "bar",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Model Performance",
+            data: values,
+            borderWidth: 2
+        }]
+    },
+    options: {
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+
+</body>
+</html>

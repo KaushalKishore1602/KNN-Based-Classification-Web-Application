@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KNN Login</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Particles -->
+    <script src="/static/particles.js" defer></script>
+
+    <style>
+        .login-container {
+            width: 380px;
+            padding: 40px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 18px;
+            box-shadow: 0 0 25px rgba(0,255,255,0.3);
+            text-align: center;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .login-container h2 {
+            color: #00eaff;
+            font-size: 26px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 8px #00eaff;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background: rgba(255,255,255,0.12);
+            border: 2px solid #00eaff;
+            border-radius: 10px;
+            outline: none;
+            color: white;
+            font-size: 16px;
+        }
+
+        .login-btn {
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            background: linear-gradient(45deg, #00eaff, #00ff88);
+            border: none;
+            font-weight: bold;
+            color: black;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #00eaff;
+        }
+
+        .error {
+            color: #ff6b6b;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        /* Center box */
+        .login-page {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<!-- Particle Background -->
+<canvas id="particle-canvas"></canvas>
+
+<div class="login-page">
+
+    <div class="login-container">
+
+        <h2><i class="fa-solid fa-right-to-bracket"></i> Login</h2>
+
+        <form method="POST">
+            <input class="login-input" type="text" name="username" placeholder="Enter Username" required>
+            <input class="login-input" type="password" name="password" placeholder="Enter Password" required>
+
+            <button type="submit" class="login-btn">Login</button>
+
+            {% if error %}
+            <p class="error">{{ error }}</p>
+            {% endif %}
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
